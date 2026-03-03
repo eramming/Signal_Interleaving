@@ -4,6 +4,7 @@ from argparse import ArgumentParser, Namespace
 import sys
 from pathlib import Path
 from NFA import NFA
+from NFABuilder import NFABuilder
 
 
 OUT_FILE: str = "results.txt"
@@ -14,8 +15,8 @@ class SignalAnalyzer:
     def __init__(self, sig1: str, sig2: str):
         self.sig1: str = sig1
         self.sig2: str = sig2
-        self.nfa1: NFA = NFA.from_pattern(sig1)
-        self.nfa2: NFA = NFA.from_pattern(sig2)
+        self.nfa1: NFA = NFABuilder(sig1).build()
+        self.nfa2: NFA = NFABuilder(sig2).build()
         # self.nfa_interleaved: NFA = NFA.interleave(self.nfa1, self.nfa2)
 
 

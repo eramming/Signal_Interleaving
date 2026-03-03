@@ -5,35 +5,36 @@ from re import Match
 
 class NFABuilder:
 
-    def __init__(self):
+    def __init__(self, pattern: str):
+        self.pattern: str = pattern
         self.alphabet: Set[str] = None
         self.states: Set[Node] = None
         self.start: Node = None
+        self.from_pattern(pattern)
 
-    
     def build(self) -> NFA:
         return NFA(self.states, self.start, self.alphabet)
-
 
     # Let our simple CFG be:
     # OneOrMore ::= '(' Val ')+'
     # ValExpr ::= [a-z0-9A-Z]+
-    def from_pattern(self, pattern: str) -> 'NFA':
+    def from_pattern(self, pattern: str) -> None:
         input: List[str] = list(pattern)
-        nodes: List[Node] = NFA.one_or_more(input)
+        nodes: List[Node] = self.one_or_more(input)
         for n in nodes:
-        return NFA(set(nodes), nodes[0], "".join(set(input)))
-    
+            n.set_full_transitions(self.alphabet)
+        self.states = set(nodes)
+        self.start = nodes[0]
 
     def one_or_more(self, input: str) -> Tuple[str]:
-        if NFA.lookahead(input) != "(":
+        if self.lookahead(input) != "(":
             raise ValueError("Expected opening parenthesis.")
-        NFA.consume(input)
-        nodes: List[Node] = NFA.val_expr(input)
-        if NFA.lookahead(input, 2) != ")+":
+        self.consume(input)
+        nodes: List[Node] = self.val_expr(input)
+        if self.lookahead(input, 2) != ")+":
             raise ValueError(f"Expected closing parenthesis and plus sign. Got {input}")
-        nodes[-1].add_epsilon_edge(nodes[0])
-        NFA.consume(input, 2)
+        nodes[-1].add_edge(nodes[0], "")
+        self.consume(input, 2)
         if input:
             raise ValueError(f"Input pattern has extra characters: {input}")
         return nodes
@@ -44,8 +45,9 @@ class NFABuilder:
         if not match:
             raise ValueError(f"Expected {regex} in {''.join(input)}")
         sig: str = match.group(0)
-        nodes: List[Node] = NFA.handle_sig(sig)
-        NFA.consume(input, len(sig))
+        self.alphabet = sig
+        nodes: List[Node] = self.handle_sig(sig)
+        self.consume(input, len(sig))
         return nodes
     
     def handle_sig(self, sig: str) -> List[Node]:
