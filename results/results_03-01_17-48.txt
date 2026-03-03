@@ -1,0 +1,5 @@
+Input:
+100010101
+
+Output:
+100010101 is NOT an interleaving of 101 and 0
