@@ -1,4 +1,4 @@
-from typing import Dict, Set
+from typing import Set
 from Node import Node
 
 
@@ -20,25 +20,3 @@ class NFA:
             reachable_states = next_states
         print(f"Final reachable states: {reachable_states}")
         return any([n.is_accept for n in reachable_states])
-    
-    
-    @staticmethod
-    def interleave(nfa1: 'NFA', nfa2: 'NFA') -> 'NFA':
-        alphabet = nfa1.alphabet.union(nfa2.alphabet)
-        start_name: str = f"{nfa1.start.name},{nfa2.start.name[1:]}"
-        start: Node = None
-        states: Dict[str, Node] = {}
-        for i in nfa1.states:
-            for j in nfa2.states:
-                name = f"{i.name},{j.name[1:]}"
-                n: Node = Node(name, i.is_accept and j.is_accept)
-                if name == start_name:
-                    start = n
-                NFA.interleave_edges(nfa1, nfa2)
-                states[name] = n
-        return NFA(set(states.values()), start, alphabet)
-    
-
-    @staticmethod
-    def interleave_edges(states1: 'NFA', nfa2: 'NFA') -> None:
-        raise NotImplementedError()

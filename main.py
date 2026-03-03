@@ -53,8 +53,10 @@ def main(argv: List[str]) -> None:
     ship2: str = "(0)+"
     signal: str = "100010101"
     sig_detector = SignalAnalyzer(ship1, ship2)
+
     example_in: str = "101101101101"
     print(f"Pattern: {ship1}\tInput: {example_in}\tDecision: {sig_detector.nfa1.evaluate(example_in)}")
+    
     # output: bool = sig_detector.analyze_sig(signal)
     # handle_results(signal, sig_detector, output, args.save)
 

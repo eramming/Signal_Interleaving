@@ -16,7 +16,7 @@ class NFABuilder:
         return NFA(self.states, self.start, self.alphabet)
 
     # Let our simple CFG be:
-    # OneOrMore ::= '(' Val ')+'
+    # OneOrMore ::= '(' ValExpr ')+'
     # ValExpr ::= [a-z0-9A-Z]+
     def from_pattern(self, pattern: str) -> None:
         input: List[str] = list(pattern)
