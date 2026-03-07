@@ -1,6 +1,7 @@
 from typing import Dict, Set
 from NFA import NFA
 from Node import Node
+from functools import reduce
 
 
 class NFAInterleaver:
@@ -16,7 +17,9 @@ class NFAInterleaver:
         self.set_full_trans()
 
     def build(self) -> NFA:
-        return NFA(set(self.cartesian_states.values()), self.start, self.alphabet)
+        build_cost = reduce(lambda x: 1 + x.build_cost, self.cartesian_states.values(), 0)
+        build_cost += self.nfa1.build_cost + self.nfa2.build_cost
+        return NFA(set(self.cartesian_states.values()), self.start, self.alphabet, build_cost)
 
     def generate_states(self) -> 'NFA':
         states: Dict[str, Node] = {}

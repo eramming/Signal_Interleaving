@@ -2,6 +2,8 @@ from typing import List, Set, Tuple
 from NFA import NFA, Node
 import re
 from re import Match
+from functools import reduce
+
 
 class NFABuilder:
 
@@ -13,7 +15,8 @@ class NFABuilder:
         self.from_pattern(pattern)
 
     def build(self) -> NFA:
-        return NFA(self.states, self.start, self.alphabet)
+        build_cost = reduce(lambda x: 1 + x.build_cost, self.states, 0)
+        return NFA(self.states, self.start, self.alphabet, build_cost)
 
     # Let our simple CFG be:
     # OneOrMore ::= '(' ValExpr ')+'
