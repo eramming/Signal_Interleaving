@@ -44,30 +44,30 @@ def run_examples(save: bool) -> None:
         outputs.append(sig_detector.analyze_sig(signal))
     handle_results(signal, detectors, outputs, save)
 
-def asymptotic_analysis(debug: bool) -> None:
+def asymptotic_analysis() -> None:
     nmax = 1000
     ship1 = "(1110000)+"
     ship2 = "(1100101)+"
     state_count: int = len(ship1) + len(ship2) - 6 + 2
-    t_us: list = []
+    cost: list = []
     n: list = [i for i in range(10, nmax, 10)]
     LOG.debug(f"Performing asymptotic analysis up to n={nmax} signal length.")
     for i in n:
         sig: str  = "".join([random.choice(["1", "0"]) for _ in range(i)])
-        t_start = time.perf_counter_ns()
         sig_detector = SignalAnalyzer(ship1, ship2)
         sig_detector.analyze_sig(sig)
-        t_us.append((time.perf_counter_ns() - t_start)/1e3)
+        nfa = sig_detector.nfa_interleaved
+        cost.append(nfa.build_cost + nfa.evaluate_cost)
 
-    c1 = 8 if debug else 1
-    c2 = 3 if debug else 0.25
-    plt.plot(n, t_us, label='SigInterleaving', color='red', linestyle='-')
+    c1 = 1
+    c2 = 0.25
+    plt.plot(n, cost, label='SigInterleaving', color='red', linestyle='-')
     plt.plot(n, n_times_state_count(n, state_count, c1),
              label=f'{c1}*n*|states|', color='black', linestyle='--')
     plt.plot(n, n_times_state_count(n, state_count, c2),
              label=f'{c2}*n*|states|', color='black', linestyle='--')
     plt.xlabel('n')
-    plt.ylabel('time (microseconds)')
+    plt.ylabel('build+evaluate operations')
     plt.title(f'|sig1|={len(ship1)-3} |sig2|={len(ship2)-3} Signal Interleaving Time Complexity')
     plt.legend()
     timestamp: str = datetime.now().strftime("%m-%d_%H-%M")
@@ -111,7 +111,7 @@ def main(argv: List[str]) -> None:
         getLogger("src").setLevel(DEBUG)
     run_examples(args.save)
     if args.asymptotic:
-        asymptotic_analysis(args.debug)
+        asymptotic_analysis()
 
 
 if __name__ == "__main__":
