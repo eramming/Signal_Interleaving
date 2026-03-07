@@ -43,7 +43,7 @@ def asymptotic_analysis() -> None:
         sig_detector.analyze_sig(sig)
         t_us.append((time.perf_counter_ns() - t_start)/1e3)
 
-    c1 = 4
+    c1 = 5
     c2 = 2
     plt.plot(n, t_us, label='SigInterleaving', color='red', linestyle='-')
     plt.plot(n, n_times_state_count(n, state_count, c1),
