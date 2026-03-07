@@ -15,10 +15,9 @@ from logging import basicConfig, getLogger, Logger, DEBUG, INFO
 
 SAVE_DIR: Path = Path(__file__).parent.parent / "results"
 basicConfig(
-    level=INFO,  # root level
+    level=INFO,
 )
 LOG: Logger = getLogger(f"src.{__name__}")
-LOG.setLevel(INFO)
 
 class SignalAnalyzer:
 
@@ -32,8 +31,20 @@ class SignalAnalyzer:
 
     def analyze_sig(self, sig: str) -> bool:
         return self.nfa_interleaved.evaluate(sig)
+    
+def run_examples(save: bool) -> None:
+    ship1: str = "(101)+"
+    s2_alternatives: List[str] = ["(0)+", "(10)+", "(01)+", "(1)+", "(111)+"]
+    signal: str = "100010101"
+    outputs = []
+    detectors = []
+    for ship2 in s2_alternatives:
+        sig_detector = SignalAnalyzer(ship1, ship2)
+        detectors.append(sig_detector)
+        outputs.append(sig_detector.analyze_sig(signal))
+    handle_results(signal, detectors, outputs, save)
 
-def asymptotic_analysis() -> None:
+def asymptotic_analysis(debug: bool) -> None:
     nmax = 1000
     ship1 = "(1110000)+"
     ship2 = "(1100101)+"
@@ -48,8 +59,8 @@ def asymptotic_analysis() -> None:
         sig_detector.analyze_sig(sig)
         t_us.append((time.perf_counter_ns() - t_start)/1e3)
 
-    c1 = 5
-    c2 = 2
+    c1 = 8 if debug else 1
+    c2 = 3 if debug else 0.25
     plt.plot(n, t_us, label='SigInterleaving', color='red', linestyle='-')
     plt.plot(n, n_times_state_count(n, state_count, c1),
              label=f'{c1}*n*|states|', color='black', linestyle='--')
@@ -59,22 +70,19 @@ def asymptotic_analysis() -> None:
     plt.ylabel('time (microseconds)')
     plt.title(f'|sig1|={len(ship1)-3} |sig2|={len(ship2)-3} Signal Interleaving Time Complexity')
     plt.legend()
-    plt.show()
-    # timestamp: str = datetime.now().strftime("%m-%d_%H-%M")
-    # plt.savefig(str(SAVE_DIR / f"asymp_analysis_{timestamp}.png"))
+    timestamp: str = datetime.now().strftime("%m-%d_%H-%M")
+    plt.savefig(str(SAVE_DIR / f"asymp_analysis_{timestamp}.png"))
 
-def square(x: List[float], c: float = 1.0) -> List[float]:
-    return [c * pow(i, 2) for i in x]
-
-def nlogn(x: List[float], c: float = 1.0) -> List[float]:
-    return [c * i * math.log(i, 10) for i in x]
 
 def n_times_state_count(x: List[float], state_count: int, c: float = 1.0) -> List[float]:
     return [c * i * state_count for i in x]
 
-def handle_results(signal: str, sa: SignalAnalyzer, result: bool, save: bool) -> None:
-    out_msg: str = f"{signal} is {'' if result else 'NOT '}an interleaving of {sa.sig1} and {sa.sig2}"
-    data: str = f"Input:\n{signal}\n\nOutput:\n{out_msg}"
+def handle_results(signal: str, detectors: List[SignalAnalyzer],
+                   results: List[bool], save: bool) -> None:
+    data: str = ""
+    for d, r in zip(detectors, results):
+        out_msg: str = f"{signal} is {'' if r else 'NOT '}an interleaving of {d.sig1} and {d.sig2}"
+        data += f"----------\nInput:\n{signal}\n\nOutput:\n{out_msg}\n\n"
     if save:
         save_to_file(data)
     else:
@@ -101,19 +109,9 @@ def main(argv: List[str]) -> None:
     args: Namespace = parse_args(argv[1:])
     if args.debug:
         getLogger("src").setLevel(DEBUG)
-
-    ship1: str = "(101)+"
-    ship2: str = "(111)+"
-    signal: str = "1000101101"
-    sig_detector = SignalAnalyzer(ship1, ship2)
-
-    # example_in: str = "101101101101"
-    # print(f"Pattern: {ship1}\tInput: {example_in}\tDecision: {sig_detector.nfa1.evaluate(example_in)}")
-    
-    output: bool = sig_detector.analyze_sig(signal)
-    handle_results(signal, sig_detector, output, args.save)
+    run_examples(args.save)
     if args.asymptotic:
-        asymptotic_analysis()
+        asymptotic_analysis(args.debug)
 
 
 if __name__ == "__main__":

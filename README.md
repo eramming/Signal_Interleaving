@@ -24,7 +24,9 @@ Enter your python virtual environment.
 
 Run the script.
 
-`python src/main.py [--save]`
+`python src/main.py [--save] --[asymptotic] [--debug] [--help]`
+
+All results will be written into "./results". This includes examples, if `--save` is used, and asymptotic plots if `--asymptotic` is used. 
 
 To exit.
 
@@ -33,7 +35,7 @@ To exit.
 ## Using Docker
 `docker build -t sig-detector .`
 
-`docker run sig-detector [--save]`
+`docker run sig-detector [--save] --[asymptotic] [--debug] [--help]`
 
 If you use the `--save` flag, you will have to manually retreive the file. To do so:
 
