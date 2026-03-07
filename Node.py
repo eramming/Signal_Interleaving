@@ -10,7 +10,7 @@ class Node:
         self.full_trans: Dict[str, Set[Node]] = {}
         self.is_accept: bool = is_accept
     
-    def set_full_transitions(self, alphabet: str) -> None:
+    def set_full_transitions(self, alphabet: Set[str]) -> None:
         for sym in alphabet:
             self.full_trans[sym] = self.full_trans_on(sym)
 

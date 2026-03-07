@@ -45,7 +45,7 @@ class NFABuilder:
         if not match:
             raise ValueError(f"Expected {regex} in {''.join(input)}")
         sig: str = match.group(0)
-        self.alphabet = sig
+        self.alphabet = set(sig)
         nodes: List[Node] = self.handle_sig(sig)
         self.consume(input, len(sig))
         return nodes
