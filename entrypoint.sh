@@ -7,4 +7,4 @@ set -eu
 
 
 # exec makes sure a subshell isn't created. Instead, what we exec takes over this process.
-exec python main.py "$@"
+exec python src/main.py "$@"

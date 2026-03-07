@@ -24,7 +24,7 @@ Enter your python virtual environment.
 
 Run the script.
 
-`python main.py [--save]`
+`python src/main.py [--save]`
 
 To exit.
 

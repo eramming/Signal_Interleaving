@@ -10,10 +10,15 @@ import random
 import time
 import matplotlib.pyplot as plt
 import math
+from logging import basicConfig, getLogger, Logger, DEBUG, INFO
 
 
-OUT_FILE: str = "results.txt"
-
+SAVE_DIR: Path = Path(__file__).parent.parent / "results"
+basicConfig(
+    level=INFO,  # root level
+)
+LOG: Logger = getLogger(f"src.{__name__}")
+LOG.setLevel(INFO)
 
 class SignalAnalyzer:
 
@@ -35,7 +40,7 @@ def asymptotic_analysis() -> None:
     state_count: int = len(ship1) + len(ship2) - 6 + 2
     t_us: list = []
     n: list = [i for i in range(10, nmax, 10)]
-    print(f"Performing asymptotic analysis up to n={nmax} signal length.")
+    LOG.debug(f"Performing asymptotic analysis up to n={nmax} signal length.")
     for i in n:
         sig: str  = "".join([random.choice(["1", "0"]) for _ in range(i)])
         t_start = time.perf_counter_ns()
@@ -55,6 +60,8 @@ def asymptotic_analysis() -> None:
     plt.title(f'|sig1|={len(ship1)-3} |sig2|={len(ship2)-3} Signal Interleaving Time Complexity')
     plt.legend()
     plt.show()
+    # timestamp: str = datetime.now().strftime("%m-%d_%H-%M")
+    # plt.savefig(str(SAVE_DIR / f"asymp_analysis_{timestamp}.png"))
 
 def square(x: List[float], c: float = 1.0) -> List[float]:
     return [c * pow(i, 2) for i in x]
@@ -74,10 +81,9 @@ def handle_results(signal: str, sa: SignalAnalyzer, result: bool, save: bool) ->
         print(data)
 
 def save_to_file(data: str) -> None:
-    components: List[str] = OUT_FILE.split(".")
     timestamp: str = datetime.now().strftime("%m-%d_%H-%M")
-    filename: str = f"{components[0]}_{timestamp}.{components[1]}"
-    path = Path(__file__).parent / f"results/{filename}"
+    filename: str = f"results_{timestamp}.txt"
+    path: Path = SAVE_DIR / filename
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(data)
 
@@ -85,11 +91,17 @@ def parse_args(argv: List[str]) -> Namespace:
     parser: ArgumentParser = ArgumentParser(description="Script to test if a signal is an"
                                             "interleaving of 2 other signals.")
     parser.add_argument("--save", action="store_true", required=False, help="Save results to file.")
+    parser.add_argument("--debug", action="store_true", required=False, help="Show debug statements")
+    parser.add_argument("--asymptotic", action='store_true', required=False,
+                        help = "Run an asymptotic analysis.")
     return parser.parse_args(argv)
 
 
 def main(argv: List[str]) -> None:
     args: Namespace = parse_args(argv[1:])
+    if args.debug:
+        getLogger("src").setLevel(DEBUG)
+
     ship1: str = "(101)+"
     ship2: str = "(111)+"
     signal: str = "1000101101"
@@ -100,7 +112,8 @@ def main(argv: List[str]) -> None:
     
     output: bool = sig_detector.analyze_sig(signal)
     handle_results(signal, sig_detector, output, args.save)
-    asymptotic_analysis()
+    if args.asymptotic:
+        asymptotic_analysis()
 
 
 if __name__ == "__main__":
