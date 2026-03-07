@@ -15,7 +15,7 @@ class NFABuilder:
         self.from_pattern(pattern)
 
     def build(self) -> NFA:
-        build_cost = reduce(lambda x: 1 + x.build_cost, self.states, 0)
+        build_cost = reduce(lambda acc, x: 1 + x.build_cost + acc, self.states, 0)
         return NFA(self.states, self.start, self.alphabet, build_cost)
 
     # Let our simple CFG be:

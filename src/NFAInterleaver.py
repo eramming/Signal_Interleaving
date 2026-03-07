@@ -17,7 +17,7 @@ class NFAInterleaver:
         self.set_full_trans()
 
     def build(self) -> NFA:
-        build_cost = reduce(lambda x: 1 + x.build_cost, self.cartesian_states.values(), 0)
+        build_cost = reduce(lambda acc, x: 1 + x.build_cost + acc, self.cartesian_states.values(), 0)
         build_cost += self.nfa1.build_cost + self.nfa2.build_cost
         return NFA(set(self.cartesian_states.values()), self.start, self.alphabet, build_cost)
 

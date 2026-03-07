@@ -1,0 +1,35 @@
+----------
+Input:
+100010101
+
+Output:
+100010101 is an interleaving of (101)+ and (0)+
+
+----------
+Input:
+100010101
+
+Output:
+100010101 is an interleaving of (101)+ and (10)+
+
+----------
+Input:
+100010101
+
+Output:
+100010101 is an interleaving of (101)+ and (01)+
+
+----------
+Input:
+100010101
+
+Output:
+100010101 is NOT an interleaving of (101)+ and (1)+
+
+----------
+Input:
+100010101
+
+Output:
+100010101 is NOT an interleaving of (101)+ and (111)+
+
